@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { DisplayConfig } from '../../../types/display';
+import type { PrayerSchedule } from '../../../types/prayer';
 
 import {
   formatClockWithSeconds,
@@ -7,13 +8,12 @@ import {
   formatHijriDate,
 } from '../../../utils/date';
 
-import { prayerSchedule } from '../../../services/prayerConfig';
-
 interface MainDisplayProps {
   currentTime: Date;
   displayConfig: DisplayConfig;
   countdown: string;
   nextPrayerName: string;
+  prayerTimes: PrayerSchedule['prayers'];
 }
 
 function MainDisplay({
@@ -21,9 +21,8 @@ function MainDisplay({
   displayConfig,
   countdown,
   nextPrayerName,
+  prayerTimes = [],
 }: MainDisplayProps) {
-  const prayerTimes = prayerSchedule.prayers;
-
   return (
     <main
       className="display-page"
@@ -80,12 +79,10 @@ function MainDisplay({
 
             <span className="countdown-value">{countdown}</span>
           </div>
-
-          {/* <div className="countdown-caption">MENUJU WAKTU ADZAN</div> */}
         </div>
       </section>
 
-      {/* JADWAL SHOLAT */}
+      {/* JADWAL SHOLAT DARI API */}
       <section className="prayer-schedule-bar">
         {prayerTimes.map((prayer, index) => (
           <div

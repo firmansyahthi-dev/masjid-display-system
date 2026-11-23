@@ -6,36 +6,36 @@ export const prayerSchedule: PrayerSchedule = {
   prayers: [
     {
       name: 'SUBUH',
-      time: '05:11',
+      time: '04:03',
       iqamah: 10,
       isPrayer: true,
     },
     {
       name: 'SYURUQ',
-      time: '05:58',
+      time: '05:26',
       isPrayer: false,
     },
     {
       name: 'DZUHUR',
-      time: '12:14',
+      time: '11:39',
       iqamah: 10,
       isPrayer: true,
     },
     {
       name: 'ASHAR',
-      time: '14:52',
+      time: '15:03',
       iqamah: 10,
       isPrayer: true,
     },
     {
       name: 'MAGHRIB',
-      time: '18:00',
+      time: '17:52',
       iqamah: 10,
       isPrayer: true,
     },
     {
       name: 'ISYA',
-      time: '22:37',
+      time: '19:07',
       iqamah: 10,
       isPrayer: true,
     },

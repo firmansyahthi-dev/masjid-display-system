@@ -1,6 +1,7 @@
 import type { DisplayConfig } from '../../types/display';
 import { getDisplayConfig } from '../../services/displayService';
 import { useEffect, useRef, useState } from 'react';
+import { getPrayerSchedule } from '../../services/prayerService';
 
 import { displayDefaults } from '../../config/displayDefaults';
 import { prayerSchedule } from '../../services/prayerConfig';
@@ -26,40 +27,124 @@ import './display.css';
 function DisplayPage() {
   const [currentTime, setCurrentTime] = useState(() => new Date());
 
- // Konfigurasi Display
-const [displayConfig, setDisplayConfig] =
-useState<DisplayConfig>(displayDefaults);
+  // Jadwal API, dengan jadwal statis sebagai cadangan
+  const [apiPrayerTimes, setApiPrayerTimes] = useState<
+    typeof prayerSchedule.prayers | null
+  >(null);
 
-const audioConfig = displayConfig.audio;
+  // Mengambil jadwal sholat dari Adhan JS melalui backend
+  useEffect(() => {
+    let isMounted = true;
 
-// Mengambil konfigurasi Display dari backend
-useEffect(() => {
-  let isMounted = true;
+    const loadPrayerSchedule = async () => {
+      try {
+        const result = await getPrayerSchedule(displayDefaults.tenantId);
 
-  const loadDisplayConfig = async () => {
-    try {
-      const config = await getDisplayConfig(
-        displayDefaults.tenantId
-      );
+        console.log('DATA PRAYER API:', result.prayers);
 
-      if (isMounted) {
-        setDisplayConfig(config);
-        console.log('Konfigurasi Display berhasil dimuat:', config);
+        const expectedNames = [
+          'SUBUH',
+          'SYURUQ',
+          'DZUHUR',
+          'ASHAR',
+          'MAGHRIB',
+          'ISYA',
+        ];
+
+        // Normalisasi dan validasi jadwal
+        const normalizedPrayers = result.prayers.map((prayer) => {
+          const prayerName = String(prayer.name).toUpperCase();
+
+          // API menggunakan titik, Display menggunakan titik dua
+          const normalizedTime = String(prayer.time).replace('.', ':');
+
+          if (
+            !/^\d{2}:\d{2}$/.test(normalizedTime) ||
+            !expectedNames.includes(prayerName)
+          ) {
+            throw new Error(
+              `Data jadwal tidak valid: ${prayerName}, time: ${prayer.time}`
+            );
+          }
+
+          return {
+            name: prayerName as (typeof prayerSchedule.prayers)[number]['name'],
+            time: normalizedTime,
+            iqamah:
+              prayerName === 'SYURUQ' ? undefined : Number(prayer.iqamah ?? 10),
+            isPrayer: prayerName !== 'SYURUQ',
+          };
+        });
+
+        // Memastikan seluruh enam jadwal tersedia
+        const completeSchedule =
+          normalizedPrayers.length === 6 &&
+          expectedNames.every((name) =>
+            normalizedPrayers.some((prayer) => prayer.name === name)
+          );
+
+        if (!completeSchedule) {
+          throw new Error('Jadwal sholat dari backend tidak lengkap');
+        }
+
+        if (isMounted) {
+          setApiPrayerTimes(normalizedPrayers);
+
+          console.log('Jadwal Adhan JS berhasil dimuat:', normalizedPrayers);
+        }
+      } catch (error) {
+        console.warn(
+          'Gagal mengambil jadwal API. Menggunakan jadwal fallback:',
+          error
+        );
       }
-    } catch (error) {
-      console.error(
-        'Gagal mengambil konfigurasi Display. Menggunakan default:',
-        error
-      );
-    }
-  };
+    };
 
-  loadDisplayConfig();
+    void loadPrayerSchedule();
 
-  return () => {
-    isMounted = false;
-  };
-}, []);
+    // Memperbarui jadwal setiap 30 menit
+    const timer = window.setInterval(() => {
+      void loadPrayerSchedule();
+    }, 30 * 60 * 1000);
+
+    return () => {
+      isMounted = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  // Konfigurasi Display
+  const [displayConfig, setDisplayConfig] =
+    useState<DisplayConfig>(displayDefaults);
+
+  const audioConfig = displayConfig.audio;
+
+  // Mengambil konfigurasi Display dari backend
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadDisplayConfig = async () => {
+      try {
+        const config = await getDisplayConfig(displayDefaults.tenantId);
+
+        if (isMounted) {
+          setDisplayConfig(config);
+          console.log('Konfigurasi Display berhasil dimuat:', config);
+        }
+      } catch (error) {
+        console.error(
+          'Gagal mengambil konfigurasi Display. Menggunakan default:',
+          error
+        );
+      }
+    };
+
+    loadDisplayConfig();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Status aktivasi suara oleh pengguna
   const [soundEnabled, setSoundEnabled] = useState(false);
@@ -134,7 +219,7 @@ useEffect(() => {
     return () => window.clearInterval(timer);
   }, []);
 
-  const prayerTimes = prayerSchedule.prayers;
+  const prayerTimes = apiPrayerTimes ?? prayerSchedule.prayers;
 
   // Mengambil jadwal Syuruq
   const syuruqPrayer = prayerTimes.find(
@@ -203,7 +288,7 @@ useEffect(() => {
         return {
           ...prayer,
           prayerDate,
-          iqamahSeconds: (prayer.iqamah ?? 1) * 6,
+          iqamahSeconds: (prayer.iqamah ?? 10) * 60,
         };
       })
   );
@@ -402,6 +487,7 @@ useEffect(() => {
           displayConfig={displayConfig}
           countdown={countdown}
           nextPrayerName={nextPrayer?.name ?? '--'}
+          prayerTimes={prayerTimes}
         />
       )}
 

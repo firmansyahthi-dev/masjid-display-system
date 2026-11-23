@@ -84,6 +84,202 @@ db.run(`
   );
 `);
 
+// ========================================
+// KONFIGURASI JADWAL SHOLAT PER TENANT
+// ========================================
+
+/* ========================================
+   PRAYER SETTINGS
+======================================== */
+
+const defaultIqamah = {
+  subuh: 10,
+  dzuhur: 10,
+  ashar: 10,
+  maghrib: 10,
+  isya: 10,
+};
+
+// Tabel konfigurasi jadwal sholat
+db.run(`
+  CREATE TABLE IF NOT EXISTS prayer_settings (
+    tenant_id TEXT PRIMARY KEY,
+    latitude REAL,
+    longitude REAL,
+    timezone TEXT NOT NULL DEFAULT 'Asia/Jakarta',
+    fajr_angle REAL NOT NULL DEFAULT 20,
+    isha_angle REAL NOT NULL DEFAULT 18,
+    madhab TEXT NOT NULL DEFAULT 'SHAFI',
+    iqamah_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (tenant_id)
+      REFERENCES tenants(tenant_id)
+      ON DELETE CASCADE
+  );
+`);
+
+// Migrasi kolom untuk database versi sebelumnya
+
+function ensureColumn(table: string, column: string, definition: string) {
+  const result = db.exec(`PRAGMA table_info(${table})`);
+
+  const exists =
+    result.length > 0 &&
+    result[0].values.some((row) => String(row[1]) === column);
+
+  if (!exists) {
+    db.run(`ALTER TABLE ${table} ADD COLUMN ${definition}`);
+  }
+}
+
+ensureColumn('prayer_settings', 'latitude', 'latitude REAL');
+ensureColumn('prayer_settings', 'longitude', 'longitude REAL');
+
+ensureColumn(
+  'prayer_settings',
+  'fajr_angle',
+  'fajr_angle REAL NOT NULL DEFAULT 20'
+);
+
+ensureColumn(
+  'prayer_settings',
+  'isha_angle',
+  'isha_angle REAL NOT NULL DEFAULT 18'
+);
+
+ensureColumn(
+  'prayer_settings',
+  'madhab',
+  "madhab TEXT NOT NULL DEFAULT 'SHAFI'"
+);
+
+ensureColumn(
+  'prayer_settings',
+  'correction_json',
+  `correction_json TEXT NOT NULL DEFAULT '{"subuh":0,"syuruq":0,"dzuhur":0,"ashar":0,"maghrib":0,"isya":0}'`
+);
+
+// Tabel cache jadwal hasil kalkulasi
+db.run(`
+  CREATE TABLE IF NOT EXISTS prayer_schedule_cache (
+    tenant_id TEXT NOT NULL,
+    prayer_date TEXT NOT NULL,
+    schedule_json TEXT NOT NULL,
+    fetched_at TEXT NOT NULL,
+    PRIMARY KEY (tenant_id, prayer_date),
+    FOREIGN KEY (tenant_id)
+      REFERENCES tenants(tenant_id)
+      ON DELETE CASCADE
+  );
+`);
+
+// Konfigurasi awal tenant demo
+db.run(
+  `
+    INSERT OR IGNORE INTO prayer_settings (
+      tenant_id,
+      latitude,
+      longitude,
+      timezone,
+      fajr_angle,
+      isha_angle,
+      madhab,
+      iqamah_json
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `,
+  [
+    'demo-masjid',
+    null,
+    null,
+    'Asia/Jakarta',
+    20,
+    18,
+    'SHAFI',
+    JSON.stringify(defaultIqamah),
+  ]
+);
+
+db.run(`
+  CREATE TABLE IF NOT EXISTS prayer_settings (
+    tenant_id TEXT PRIMARY KEY,
+    location_id TEXT,
+    location_name TEXT,
+    timezone TEXT NOT NULL DEFAULT 'Asia/Jakarta',
+    iqamah_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (tenant_id)
+      REFERENCES tenants(tenant_id)
+      ON DELETE CASCADE
+  );
+`);
+
+// Menyimpan jadwal hasil pengambilan API
+db.run(`
+  CREATE TABLE IF NOT EXISTS prayer_schedule_cache (
+    tenant_id TEXT NOT NULL,
+    prayer_date TEXT NOT NULL,
+    schedule_json TEXT NOT NULL,
+    fetched_at TEXT NOT NULL,
+    PRIMARY KEY (tenant_id, prayer_date),
+    FOREIGN KEY (tenant_id)
+      REFERENCES tenants(tenant_id)
+      ON DELETE CASCADE
+  );
+`);
+
+// Konfigurasi awal untuk demo-masjid
+db.run(
+  `
+    INSERT OR IGNORE INTO prayer_settings (
+      tenant_id,
+      location_id,
+      location_name,
+      timezone,
+      iqamah_json
+    ) VALUES (?, ?, ?, ?, ?)
+  `,
+  ['demo-masjid', null, null, 'Asia/Jakarta', JSON.stringify(defaultIqamah)]
+);
+
+db.run(`
+  CREATE TABLE IF NOT EXISTS prayer_settings (
+    tenant_id TEXT PRIMARY KEY,
+    location_id TEXT,
+    location_name TEXT,
+    timezone TEXT NOT NULL DEFAULT 'Asia/Jakarta',
+    iqamah_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (tenant_id) REFERENCES tenants(tenant_id)
+      ON DELETE CASCADE
+  );
+`);
+
+db.run(`
+  CREATE TABLE IF NOT EXISTS prayer_schedule_cache (
+    tenant_id TEXT NOT NULL,
+    prayer_date TEXT NOT NULL,
+    schedule_json TEXT NOT NULL,
+    fetched_at TEXT NOT NULL,
+    PRIMARY KEY (tenant_id, prayer_date),
+    FOREIGN KEY (tenant_id) REFERENCES tenants(tenant_id)
+      ON DELETE CASCADE
+  );
+`);
+
+// Konfigurasi awal jadwal untuk tenant demo
+db.run(
+  `
+    INSERT OR IGNORE INTO prayer_settings (
+      tenant_id,
+      location_id,
+      location_name,
+      timezone,
+      iqamah_json
+    ) VALUES (?, ?, ?, ?, ?)
+  `,
+  ['demo-masjid', null, null, 'Asia/Jakarta', JSON.stringify(defaultIqamah)]
+);
+
 // Konfigurasi awal untuk demo-masjid
 const demoDisplayConfig = {
   logoUrl: null,
