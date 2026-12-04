@@ -4,11 +4,14 @@ import cors from 'cors';
 import './config/database.js';
 import tenantRoutes from './routes/tenantRoutes.js';
 import displayRoutes from './routes/displayRoutes.js';
+import prayerRoutes from './routes/prayerRoutes.js';
 const app = express();
 app.use(cors());
 app.use(express.json());
 app.use('/api/tenants', tenantRoutes);
 app.use('/api/display', displayRoutes);
+// app.use('/api/display', displayRoutes);
+app.use('/api/prayer', prayerRoutes);
 // API Health Check
 app.get('/api/health', (req, res) => {
     res.status(200).json({

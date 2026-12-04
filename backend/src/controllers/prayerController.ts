@@ -1,4 +1,3 @@
-
 import type { Request, Response } from 'express';
 
 import db, { saveDatabase } from '../config/database.js';
@@ -385,30 +384,33 @@ export function updatePrayerSettings(req: Request, res: Response) {
     // --------------------------------------
 
     const fajrAngle =
-      body.fajrAngle !== undefined
-        ? body.fajrAngle
-        : current?.fajrAngle ?? 20;
+      body.fajrAngle !== undefined ? body.fajrAngle : current?.fajrAngle ?? 20;
 
     const ishaAngle =
-      body.ishaAngle !== undefined
-        ? body.ishaAngle
-        : current?.ishaAngle ?? 18;
+      body.ishaAngle !== undefined ? body.ishaAngle : current?.ishaAngle ?? 18;
 
-    for (const [label, value] of [
-      ['Subuh', fajrAngle],
-      ['Isya', ishaAngle],
-    ] as const) {
-      if (
-        typeof value !== 'number' ||
-        !Number.isFinite(value) ||
-        value <= 0 ||
-        value > 30
-      ) {
-        return res.status(400).json({
-          success: false,
-          message: `Sudut ${label} harus lebih dari 0 sampai 30 derajat`,
-        });
-      }
+    if (
+      typeof fajrAngle !== 'number' ||
+      !Number.isFinite(fajrAngle) ||
+      fajrAngle <= 0 ||
+      fajrAngle > 30
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Sudut Subuh harus lebih dari 0 sampai 30 derajat',
+      });
+    }
+
+    if (
+      typeof ishaAngle !== 'number' ||
+      !Number.isFinite(ishaAngle) ||
+      ishaAngle <= 0 ||
+      ishaAngle > 30
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Sudut Isya harus lebih dari 0 sampai 30 derajat',
+      });
     }
 
     // --------------------------------------
@@ -526,10 +528,7 @@ export function updatePrayerSettings(req: Request, res: Response) {
     // HAPUS CACHE JADWAL LAMA
     // --------------------------------------
 
-    db.run(
-      'DELETE FROM prayer_schedule_cache WHERE tenant_id = ?',
-      [tenantId]
-    );
+    db.run('DELETE FROM prayer_schedule_cache WHERE tenant_id = ?', [tenantId]);
 
     saveDatabase();
 
@@ -599,8 +598,7 @@ export function getPrayerSchedule(req: Request, res: Response) {
 
     const requestedDate = getSingleRouteParam(req.query.date);
 
-    const prayerDate =
-      requestedDate || getDateInTimezone(settings.timezone);
+    const prayerDate = requestedDate || getDateInTimezone(settings.timezone);
 
     if (!isValidDate(prayerDate)) {
       return res.status(400).json({
@@ -609,8 +607,7 @@ export function getPrayerSchedule(req: Request, res: Response) {
       });
     }
 
-    const forceRefresh =
-      getSingleRouteParam(req.query.refresh) === 'true';
+    const forceRefresh = getSingleRouteParam(req.query.refresh) === 'true';
 
     // --------------------------------------
     // CEK CACHE JADWAL
@@ -664,12 +661,7 @@ export function getPrayerSchedule(req: Request, res: Response) {
           fetched_at
         ) VALUES (?, ?, ?, ?)
       `,
-      [
-        tenantId,
-        prayerDate,
-        JSON.stringify(schedule),
-        new Date().toISOString(),
-      ]
+      [tenantId, prayerDate, JSON.stringify(schedule), new Date().toISOString()]
     );
 
     saveDatabase();

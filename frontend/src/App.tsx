@@ -2,22 +2,16 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import DisplayPage from './pages/display/DisplayPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
+import LandingPage from './pages/landing/LandingPage';
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Halaman utama tetap menampilkan Display */}
-        <Route path="/" element={<DisplayPage />} />
-
-        {/* Halaman Display TV */}
+        <Route path="/" element={<LandingPage />} />
         <Route path="/display" element={<DisplayPage />} />
-
-        {/* Dashboard Admin */}
         <Route path="/admin" element={<AdminDashboard />} />
-
-        {/* Alamat lainnya kembali ke Display */}
-        <Route path="*" element={<Navigate to="/display" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

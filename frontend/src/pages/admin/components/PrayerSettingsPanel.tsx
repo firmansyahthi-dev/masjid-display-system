@@ -1,4 +1,3 @@
-
 import { useEffect, useState, type FormEvent } from 'react';
 
 import {
@@ -35,15 +34,6 @@ type PrayerForm = {
     isya: string;
   };
   correction: Record<CorrectionKey, string>;
-};
-
-const DEFAULT_CORRECTION = {
-  subuh: 0,
-  syuruq: 0,
-  dzuhur: 0,
-  ashar: 0,
-  maghrib: 0,
-  isya: 0,
 };
 
 const correctionFields: {
@@ -142,23 +132,17 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
   // UPDATE FIELD UMUM
   // ========================================
 
-  function updateField<K extends keyof Omit<PrayerForm, 'iqamah' | 'correction'>>(
-    key: K,
-    value: string
-  ) {
-    setForm((current) =>
-      current ? { ...current, [key]: value } : current
-    );
+  function updateField<
+    K extends keyof Omit<PrayerForm, 'iqamah' | 'correction'>
+  >(key: K, value: string) {
+    setForm((current) => (current ? { ...current, [key]: value } : current));
   }
 
   // ========================================
   // UPDATE IQAMAH
   // ========================================
 
-  function updateIqamah(
-    key: keyof PrayerForm['iqamah'],
-    value: string
-  ) {
+  function updateIqamah(key: keyof PrayerForm['iqamah'], value: string) {
     setForm((current) =>
       current
         ? {
@@ -217,20 +201,12 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
       return;
     }
 
-    if (
-      !Number.isFinite(latitude) ||
-      latitude < -90 ||
-      latitude > 90
-    ) {
+    if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
       setError('Latitude harus berada di antara -90 dan 90.');
       return;
     }
 
-    if (
-      !Number.isFinite(longitude) ||
-      longitude < -180 ||
-      longitude > 180
-    ) {
+    if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
       setError('Longitude harus berada di antara -180 dan 180.');
       return;
     }
@@ -247,9 +223,7 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
       ishaAngle <= 0 ||
       ishaAngle > 30
     ) {
-      setError(
-        'Sudut Subuh dan Isya harus lebih dari 0 sampai 30 derajat.'
-      );
+      setError('Sudut Subuh dan Isya harus lebih dari 0 sampai 30 derajat.');
       return;
     }
 
@@ -267,15 +241,10 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
 
     if (
       Object.values(iqamah).some(
-        (value) =>
-          !Number.isInteger(value) ||
-          value < 1 ||
-          value > 120
+        (value) => !Number.isInteger(value) || value < 1 || value > 120
       )
     ) {
-      setError(
-        'Durasi Iqamah harus berupa bilangan bulat 1–120 menit.'
-      );
+      setError('Durasi Iqamah harus berupa bilangan bulat 1–120 menit.');
       return;
     }
 
@@ -295,11 +264,7 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
     for (const field of correctionFields) {
       const value = correction[field.key];
 
-      if (
-        !Number.isInteger(value) ||
-        value < -30 ||
-        value > 30
-      ) {
+      if (!Number.isInteger(value) || value < -30 || value > 30) {
         setError(
           `Koreksi ${field.label} harus berupa bilangan bulat antara -30 sampai +30 menit.`
         );
@@ -328,9 +293,7 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
       setMessage('Pengaturan jadwal sholat berhasil disimpan.');
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : 'Gagal menyimpan pengaturan'
+        err instanceof Error ? err.message : 'Gagal menyimpan pengaturan'
       );
     } finally {
       setSaving(false);
@@ -355,9 +318,7 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
       setMessage('Jadwal sholat berhasil dihitung oleh Adhan JS.');
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : 'Gagal menghitung jadwal sholat'
+        err instanceof Error ? err.message : 'Gagal menghitung jadwal sholat'
       );
     } finally {
       setCalculating(false);
@@ -370,9 +331,7 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
 
   if (loading) {
     return (
-      <div className="admin-panel">
-        Memuat pengaturan jadwal sholat...
-      </div>
+      <div className="admin-panel">Memuat pengaturan jadwal sholat...</div>
     );
   }
 
@@ -416,9 +375,7 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
                 min="-90"
                 max="90"
                 value={form.latitude}
-                onChange={(e) =>
-                  updateField('latitude', e.target.value)
-                }
+                onChange={(e) => updateField('latitude', e.target.value)}
                 placeholder="-6.xxxxxx"
                 required
               />
@@ -434,9 +391,7 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
                 min="-180"
                 max="180"
                 value={form.longitude}
-                onChange={(e) =>
-                  updateField('longitude', e.target.value)
-                }
+                onChange={(e) => updateField('longitude', e.target.value)}
                 placeholder="106.xxxxxx"
                 required
               />
@@ -448,15 +403,10 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
               <select
                 id="prayer-timezone"
                 value={form.timezone}
-                onChange={(e) =>
-                  updateField('timezone', e.target.value)
-                }
+                onChange={(e) => updateField('timezone', e.target.value)}
               >
                 {timezones.map((timezone) => (
-                  <option
-                    key={timezone.value}
-                    value={timezone.value}
-                  >
+                  <option key={timezone.value} value={timezone.value}>
                     {timezone.label}
                   </option>
                 ))}
@@ -465,8 +415,8 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
           </div>
 
           <p className="prayer-help">
-            Buka Google Maps, klik kanan tepat pada posisi masjid,
-            kemudian salin angka latitude dan longitude.
+            Buka Google Maps, klik kanan tepat pada posisi masjid, kemudian
+            salin angka latitude dan longitude.
           </p>
 
           <div className="prayer-section-divider" />
@@ -477,9 +427,7 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
 
           <div className="prayer-settings-grid">
             <div className="prayer-field">
-              <label htmlFor="prayer-fajr-angle">
-                Sudut Subuh (derajat)
-              </label>
+              <label htmlFor="prayer-fajr-angle">Sudut Subuh (derajat)</label>
 
               <input
                 id="prayer-fajr-angle"
@@ -488,17 +436,13 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
                 min="0.1"
                 max="30"
                 value={form.fajrAngle}
-                onChange={(e) =>
-                  updateField('fajrAngle', e.target.value)
-                }
+                onChange={(e) => updateField('fajrAngle', e.target.value)}
                 required
               />
             </div>
 
             <div className="prayer-field">
-              <label htmlFor="prayer-isha-angle">
-                Sudut Isya (derajat)
-              </label>
+              <label htmlFor="prayer-isha-angle">Sudut Isya (derajat)</label>
 
               <input
                 id="prayer-isha-angle"
@@ -507,9 +451,7 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
                 min="0.1"
                 max="30"
                 value={form.ishaAngle}
-                onChange={(e) =>
-                  updateField('ishaAngle', e.target.value)
-                }
+                onChange={(e) => updateField('ishaAngle', e.target.value)}
                 required
               />
             </div>
@@ -540,9 +482,7 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
               ] as const
             ).map(([key, label]) => (
               <div className="prayer-field" key={key}>
-                <label htmlFor={`iqamah-${key}`}>
-                  {label}
-                </label>
+                <label htmlFor={`iqamah-${key}`}>{label}</label>
 
                 <div className="prayer-number-unit">
                   <input
@@ -552,9 +492,7 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
                     max="120"
                     step="1"
                     value={form.iqamah[key]}
-                    onChange={(e) =>
-                      updateIqamah(key, e.target.value)
-                    }
+                    onChange={(e) => updateIqamah(key, e.target.value)}
                     required
                   />
 
@@ -572,8 +510,8 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
             <div>
               <h3>Koreksi Jadwal Sholat</h3>
               <p>
-                Sesuaikan waktu hasil perhitungan Adhan JS
-                berdasarkan kebutuhan masjid.
+                Sesuaikan waktu hasil perhitungan Adhan JS berdasarkan kebutuhan
+                masjid.
               </p>
             </div>
           </div>
@@ -582,27 +520,24 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
             <strong>Petunjuk koreksi waktu</strong>
 
             <p>
-              Nilai positif (+) berarti waktu dimundurkan
-              atau menjadi lebih lambat.
+              Nilai positif (+) berarti waktu dimundurkan atau menjadi lebih
+              lambat.
             </p>
 
             <p>
-              Nilai negatif (-) berarti waktu dimajukan
-              atau menjadi lebih awal.
+              Nilai negatif (-) berarti waktu dimajukan atau menjadi lebih awal.
             </p>
 
             <small>
-              Rentang koreksi: -30 sampai +30 menit.
-              Nilai awal setiap jadwal adalah 0 menit.
+              Rentang koreksi: -30 sampai +30 menit. Nilai awal setiap jadwal
+              adalah 0 menit.
             </small>
           </div>
 
           <div className="prayer-settings-grid prayer-correction-grid">
             {correctionFields.map(({ key, label }) => (
               <div className="prayer-field" key={key}>
-                <label htmlFor={`correction-${key}`}>
-                  {label}
-                </label>
+                <label htmlFor={`correction-${key}`}>{label}</label>
 
                 <div className="prayer-number-unit">
                   <input
@@ -612,9 +547,7 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
                     max="30"
                     step="1"
                     value={form.correction[key]}
-                    onChange={(e) =>
-                      updateCorrection(key, e.target.value)
-                    }
+                    onChange={(e) => updateCorrection(key, e.target.value)}
                     required
                   />
 
@@ -660,9 +593,7 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
                 !form.longitude.trim()
               }
             >
-              {calculating
-                ? 'Menghitung...'
-                : 'Hitung Jadwal Hari Ini'}
+              {calculating ? 'Menghitung...' : 'Hitung Jadwal Hari Ini'}
             </button>
           </div>
         </form>
@@ -687,22 +618,13 @@ export default function PrayerSettingsPanel({ tenantId }: Props) {
 
           <div className="prayer-preview-grid">
             {schedule.prayers.map((prayer) => (
-              <div
-                className="prayer-preview-card"
-                key={prayer.name}
-              >
+              <div className="prayer-preview-card" key={prayer.name}>
                 <span>{prayer.name}</span>
                 <strong>{prayer.time}</strong>
 
-                {prayer.isPrayer && (
-                  <small>
-                    Iqamah {prayer.iqamah} menit
-                  </small>
-                )}
+                {prayer.isPrayer && <small>Iqamah {prayer.iqamah} menit</small>}
 
-                {!prayer.isPrayer && (
-                  <small>Terbit matahari</small>
-                )}
+                {!prayer.isPrayer && <small>Terbit matahari</small>}
               </div>
             ))}
           </div>
