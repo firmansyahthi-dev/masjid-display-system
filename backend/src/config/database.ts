@@ -3,7 +3,9 @@ import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 // Lokasi penyimpanan database
-const dataDirectory = resolve(process.cwd(), 'data');
+const dataDirectory = process.env.DATA_DIR
+  ? resolve(process.env.DATA_DIR)
+  : resolve(process.cwd(), 'data');
 
 mkdirSync(dataDirectory, { recursive: true });
 
